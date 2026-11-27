@@ -26,12 +26,12 @@ function assertSupportedPlatform(): void {
 
 function wrapResult<R extends Json | void>(
     results: AfterEffectsResults | null
-): ExecuteResult<R> | null {
+): ExecuteResult<R> | undefined {
 
     // parseResults has already forwarded logs to the logger and thrown
     // AfterEffectsScriptError for any error reported by the script.
     return results === null
-        ? null
+        ? undefined
         : {
             result: results.result as R,
             logs: results.logs ?? []
@@ -44,7 +44,7 @@ function sendToAfterEffects<A extends Json[], R extends Json | void>(
     config: ScriptConfig<A, R>,
     args: A,
     renderEngine = false
-): ExecuteResult<R> | null {
+): ExecuteResult<R> | undefined {
 
     assertSupportedPlatform()
 
@@ -66,7 +66,7 @@ export async function sendToAfterEffectsAsync<A extends Json[], R extends Json |
     config: ScriptConfig<A, R>,
     args: A,
     renderEngine = false
-): Promise<ExecuteResult<R> | null> {
+): Promise<ExecuteResult<R> | undefined> {
 
     assertSupportedPlatform()
 

@@ -69,7 +69,7 @@ Pass a function or an options object as the first argument to `execute` or `exec
 | --- | --- | --- |
 | `source` | Required | Function to run inside After Effects. |
 | `appPath` | Standard Adobe installation directory | Directory to search for After Effects. Point it at a specific installation directory to select a version. |
-| `serializeResult` | `true` | Return the result and logs to Node.js and surface script errors. With `false`, the call returns `null` after the launcher completes. |
+| `serializeResult` | `true` | Return the result and logs to Node.js and surface script errors. With `false`, the call returns `undefined` after the launcher completes. |
 | `transpileToEs3` | `true` | Transpile the function for ExtendScript. Set it to `false` to send the function source as written. |
 | `prependEsnextShim` | `false` | Add selected newer APIs such as `JSON`, `Object.assign`, and `Array.prototype.find`. |
 | `prependCustomEs3` | — | Array of ExtendScript snippets to run before the function. |

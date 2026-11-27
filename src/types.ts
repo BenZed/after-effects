@@ -21,7 +21,7 @@ export interface ScriptConfig<A extends Json[], R extends Json | void, S extends
      * Should After Effects script execution results and/or errors be serialized and returned
      * to node?
      */
-    readonly serializeResult?: S
+    readonly serializeResult?: S | undefined
 
     /**
      * Prepend an esnext library shim to the es3 environment inside After Effects,
@@ -37,7 +37,7 @@ export interface ScriptConfig<A extends Json[], R extends Json | void, S extends
     /**
      * Preprend arbitrary es3 code for edge cases.
      */
-    readonly prependCustomEs3?: string[]
+    readonly prependCustomEs3?: readonly string[]
 
     /**
      * Where the After Effects application to use for this command is installed.
@@ -61,7 +61,7 @@ export type CreateScriptConfig = ScriptConfig<[], void, false> & {
     readonly scriptName: string
 }
 
-export type ExecuteConfig<A extends Json[], R extends Json | void> = ScriptConfig<A, R, boolean> & {
+export type ExecuteConfig<A extends Json[], R extends Json | void, S extends boolean = boolean> = ScriptConfig<A, R, S> & {
 
     /**
      * Should the command be executed in the Render Engine or not?

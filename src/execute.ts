@@ -27,22 +27,55 @@ function resolveExecuteConfig<A extends Json[], R extends Json | void>(
 
 /*** Main ***/
 
+type ExecuteInput<A extends Json[], R extends Json | void> =
+    JsonFunc<A, R> | ExecuteConfig<A, R>
+
+type SerializedInput<A extends Json[], R extends Json | void> =
+    JsonFunc<A, R> | ExecuteConfig<A, R, true>
+
+type UnserializedInput<A extends Json[], R extends Json | void> =
+    ExecuteConfig<A, R, false> & { readonly serializeResult: false }
+
 function executeSync<A extends Json[], R extends Json | void>(
-    input: JsonFunc<A, R> | ExecuteConfig<A, R>,
+    input: SerializedInput<A, R>,
     ...args: A
-): ExecuteResult<R> | null {
+): ExecuteResult<R>
+function executeSync<A extends Json[], R extends Json | void>(
+    input: UnserializedInput<A, R>,
+    ...args: A
+): undefined
+function executeSync<A extends Json[], R extends Json | void>(
+    input: ExecuteInput<A, R>,
+    ...args: A
+): ExecuteResult<R> | undefined
+function executeSync<A extends Json[], R extends Json | void>(
+    input: ExecuteInput<A, R>,
+    ...args: A
+): ExecuteResult<R> | undefined {
 
     const { renderEngine = false, ...commandConfig } = resolveExecuteConfig(input)
 
     return sendToAfterEffects(commandConfig, args, renderEngine)
 }
 
-async function execute<A extends Json[], R extends Json | void>(
-    source: JsonFunc<A, R> | ExecuteConfig<A, R>,
+function execute<A extends Json[], R extends Json | void>(
+    input: SerializedInput<A, R>,
     ...args: A
-): Promise<ExecuteResult<R> | null> {
+): Promise<ExecuteResult<R>>
+function execute<A extends Json[], R extends Json | void>(
+    input: UnserializedInput<A, R>,
+    ...args: A
+): Promise<undefined>
+function execute<A extends Json[], R extends Json | void>(
+    input: ExecuteInput<A, R>,
+    ...args: A
+): Promise<ExecuteResult<R> | undefined>
+async function execute<A extends Json[], R extends Json | void>(
+    input: ExecuteInput<A, R>,
+    ...args: A
+): Promise<ExecuteResult<R> | undefined> {
 
-    const { renderEngine = false, ...commandConfig } = resolveExecuteConfig(source)
+    const { renderEngine = false, ...commandConfig } = resolveExecuteConfig(input)
 
     return sendToAfterEffectsAsync(commandConfig, args, renderEngine)
 }
