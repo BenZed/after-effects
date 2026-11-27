@@ -35,4 +35,4 @@ jobs:
 
       - run: npm run build
 
-      - run: node -e 'require(".")'
+      - run: node --input-type=module -e "import executeSync, { executeSync as named } from 'after-effects'; if (typeof executeSync !== 'function' || executeSync !== named) process.exit(1)"

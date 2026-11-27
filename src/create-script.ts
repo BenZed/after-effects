@@ -1,10 +1,10 @@
-import os from 'os'
-import path from 'path'
+import os from 'node:os'
+import path from 'node:path'
 
-import { JsonFunc, CreateScriptConfig } from './types'
-import buildAdobified from './build-adobified'
-import { write, writeSync } from './util/fs-util'
-import { findAfterEffects, findAfterEffectsSync, AfterEffectsMissingError, getWindowsSupportDir } from './api/common'
+import type { JsonFunc, CreateScriptConfig } from './types.js'
+import buildAdobified from './build-adobified.js'
+import { write, writeSync } from './util/fs-util.js'
+import { findAfterEffects, findAfterEffectsSync, AfterEffectsMissingError, getWindowsSupportDir } from './api/common.js'
 
 /*** Platform ***/
 

@@ -1,11 +1,11 @@
-import os from 'os'
-import path from 'path'
+import os from 'node:os'
+import path from 'node:path'
 
-import { Json, ScriptConfig, ExecuteResult, AfterEffectsResults } from './types'
-import buildAdobified from './build-adobified'
-import { findAfterEffectsSync, findAfterEffects, AfterEffectsMissingError } from './api/common'
-import { launchMacSync, launchMac } from './api/launch-mac'
-import { launchWinSync, launchWin } from './api/launch-win'
+import type { Json, ScriptConfig, ExecuteResult, AfterEffectsResults } from './types.js'
+import buildAdobified from './build-adobified.js'
+import { findAfterEffectsSync, findAfterEffects, AfterEffectsMissingError } from './api/common.js'
+import { launchMacSync, launchMac } from './api/launch-mac.js'
+import { launchWinSync, launchWin } from './api/launch-win.js'
 
 /*** Platform ***/
 

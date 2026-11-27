@@ -1,12 +1,12 @@
-import {
+import type {
     ExecuteResult,
     ExecuteConfig,
 
     Json,
     JsonFunc
-} from './types'
+} from './types.js'
 
-import sendToAfterEffects, { sendToAfterEffectsAsync } from './send-to-after-effects'
+import sendToAfterEffects, { sendToAfterEffectsAsync } from './send-to-after-effects.js'
 
 /*** Helper ***/
 

@@ -1,16 +1,16 @@
 
-import execute from './execute'
+import execute from './execute.js'
 
 // Exports
 
 export default execute
 
-export * from './types'
-export * from './execute'
-export * from './create-script'
+export type * from './types.js'
+export * from './execute.js'
+export * from './create-script.js'
 
 export {
     AfterEffectsMissingError,
     AfterEffectsScriptError,
     NoResultError
-} from './api/common'
+} from './api/common.js'

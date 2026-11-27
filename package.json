@@ -2,7 +2,15 @@
     "name": "after-effects",
     "version": "1.0.0",
     "description": "Send instructions to the After Effects scripting environment from node.js.",
-    "main": "lib/index.js",
+    "type": "module",
+    "main": "./lib/index.js",
+    "types": "./lib/index.d.ts",
+    "exports": {
+        ".": {
+            "types": "./lib/index.d.ts",
+            "default": "./lib/index.js"
+        }
+    },
     "scripts": {
         "typecheck": "tsc --noEmit",
         "test": "vitest run",

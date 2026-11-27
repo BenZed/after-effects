@@ -2,11 +2,11 @@
   "compilerOptions": {
     // the library itself runs in node; transpilation of user scripts to es3
     // for the ExtendScript engine is handled by babel at runtime, not here.
-    // no "type": "module" in package.json, so this emits commonjs.
     "rootDir": "src",
     "target": "ES2022",
     "module": "nodenext",
     "moduleResolution": "nodenext",
+    "verbatimModuleSyntax": true,
 
     "types": ["node"],
 

@@ -1,10 +1,10 @@
 import { describe, it, expect } from 'vitest'
 
-import fs from 'fs'
-import os from 'os'
-import path from 'path'
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
 
-import { execute, executeSync } from '../src/execute'
+import { execute, executeSync } from '../src/execute.js'
 
 const platform = os.platform()
 const isSupported = platform === 'darwin' || platform === 'win32'

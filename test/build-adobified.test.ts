@@ -1,7 +1,7 @@
 import { runInNewContext } from 'node:vm'
 import { describe, it, expect } from 'vitest'
 
-import buildAdobified from '../src/build-adobified'
+import buildAdobified from '../src/build-adobified.js'
 
 describe('buildAdobified', () => {
 

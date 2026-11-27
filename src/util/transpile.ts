@@ -1,21 +1,18 @@
-import { randomUUID } from 'crypto'
-import { createRequire } from 'module'
-import path from 'path'
+import { randomUUID } from 'node:crypto'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 
-import { transformSync, TransformOptions } from '@babel/core'
+import { transformSync, type TransformOptions } from '@babel/core'
 
-import { CMD_RES_DIR, escaped } from '../api/common'
-import { Es3Script } from '../to-es3-script'
+import { CMD_RES_DIR, escaped } from '../api/common.js'
+import type { Es3Script } from '../to-es3-script.js'
 
 // Data
-
-// resolves under both commonjs (tsc output) and esm (vitest)
-const requireModule = createRequire(__filename)
 
 const BABEL_OPTIONS: TransformOptions = {
 
     presets: [
-        [requireModule('@babel/preset-env'), {
+        [fileURLToPath(import.meta.resolve('@babel/preset-env')), {
             // The ExtendScript engine inside After Effects is ES3. ie 8 is the
             // oldest target preset-env supports and covers the same transforms
             // the old es2015 + es3-literal plugin stack did.
@@ -25,7 +22,7 @@ const BABEL_OPTIONS: TransformOptions = {
     ],
     plugins: [
         // getters/setters in object literals don't exist in ES3
-        requireModule('@babel/plugin-transform-property-mutators')
+        fileURLToPath(import.meta.resolve('@babel/plugin-transform-property-mutators'))
     ],
     sourceType: 'script',
     compact: false,

@@ -1,9 +1,9 @@
 import { describe, it, expect, beforeAll } from 'vitest'
 
-import vm from 'vm'
+import vm from 'node:vm'
 
-import { getShim } from '../src/build-adobified'
-import esnextShimSource from '../src/esnext-shim'
+import { getShim } from '../src/build-adobified.js'
+import esnextShimSource from '../src/esnext-shim.js'
 
 // Run the shim in a sandbox where the modern natives have been deleted,
 // simulating an engine that lacks them, then evaluate expressions against

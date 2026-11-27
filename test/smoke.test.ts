@@ -6,7 +6,7 @@ describe('package entry point', () => {
     // macos. A module-level platform throw (as the legacy api/index.ts had)
     // would fail here before any function is even called.
     it('imports without side effects on any platform', async () => {
-        const mod = await import('../src/index')
+        const mod = await import('../src/index.js')
 
         expect(typeof mod.default).toBe('function')
         expect(typeof mod.execute).toBe('function')

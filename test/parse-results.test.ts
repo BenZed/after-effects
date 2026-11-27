@@ -1,10 +1,10 @@
 import { describe, it, expect, vi } from 'vitest'
 
-import fs from 'fs'
-import os from 'os'
-import path from 'path'
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
 
-import { parseResults, AfterEffectsScriptError, NoResultError } from '../src/api/common'
+import { parseResults, AfterEffectsScriptError, NoResultError } from '../src/api/common.js'
 
 // After Effects writes results via ExtendScript's toSource(), producing a
 // javascript object literal — not JSON. These fixtures mirror that format.

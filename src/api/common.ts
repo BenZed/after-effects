@@ -1,5 +1,5 @@
-import { execFile } from 'child_process'
-import { promisify } from 'util'
+import { execFile } from 'node:child_process'
+import { promisify } from 'node:util'
 
 import {
     readSync,
@@ -9,13 +9,13 @@ import {
     isAccessibleDir,
     isAccessibleFileSync,
     isAccessibleFile
-} from '../util/fs-util'
+} from '../util/fs-util.js'
 
-import { AfterEffectsResults, ErrorJson, Logger } from '../types'
+import type { AfterEffectsResults, ErrorJson, Logger } from '../types.js'
 
-import os from 'os'
+import os from 'node:os'
 import jsesc from 'jsesc'
-import path from 'path'
+import path from 'node:path'
 
 export const execFileAsync = promisify(execFile)
 

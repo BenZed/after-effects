@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 
-import toEs3Script from '../src/to-es3-script'
-import { adobify } from '../src/util/transpile'
+import toEs3Script from '../src/to-es3-script.js'
+import { adobify } from '../src/util/transpile.js'
 
 describe('adobify', () => {
 

@@ -1,12 +1,12 @@
-import path from 'path'
+import path from 'node:path'
 
-import { randomUUID } from 'crypto'
+import { randomUUID } from 'node:crypto'
 
-import { execFileSync } from 'child_process'
-import { write, writeSync, tryUnlink, tryUnlinkSync } from '../util/fs-util'
+import { execFileSync } from 'node:child_process'
+import { write, writeSync, tryUnlink, tryUnlinkSync } from '../util/fs-util.js'
 
-import { AfterEffectsMissingError, parseResults, execFileAsync, escaped, CMD_RES_DIR } from './common'
-import { Logger } from '../types'
+import { AfterEffectsMissingError, parseResults, execFileAsync, escaped, CMD_RES_DIR } from './common.js'
+import type { Logger } from '../types.js'
 
 // Helper
 

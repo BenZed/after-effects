@@ -96,7 +96,7 @@ export interface AfterEffectsResults {
     result: any
 }
 
-export {
+export type {
     Json,
     Func
 }

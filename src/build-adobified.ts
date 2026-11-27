@@ -1,15 +1,12 @@
-import { createRequire } from 'module'
+import { fileURLToPath } from 'node:url'
 
-import { Json, ScriptConfig } from './types'
-import toEs3Script, { Es3Script } from './to-es3-script'
-import { adobify } from './util/transpile'
-import { readSync } from './util/fs-util'
-import esnextShimSource from './esnext-shim'
+import type { Json, ScriptConfig } from './types.js'
+import toEs3Script, { type Es3Script } from './to-es3-script.js'
+import { adobify } from './util/transpile.js'
+import { readSync } from './util/fs-util.js'
+import esnextShimSource from './esnext-shim.js'
 
 /*** Shim ***/
-
-// resolves under both commonjs (tsc output) and esm (vitest)
-const requireResolve = createRequire(__filename).resolve
 
 let shim: string | null = null
 
@@ -20,7 +17,7 @@ let shim: string | null = null
  */
 export function getShim(): string {
     if (shim === null)
-        shim = readSync(requireResolve('extendscript-es5-shim')) + '\n' + esnextShimSource
+        shim = readSync(fileURLToPath(import.meta.resolve('extendscript-es5-shim'))) + '\n' + esnextShimSource
 
     return shim ?? ''
 }

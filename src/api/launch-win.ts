@@ -1,11 +1,11 @@
-import path from 'path'
-import { randomUUID } from 'crypto'
+import path from 'node:path'
+import { randomUUID } from 'node:crypto'
 
-import { exec, execFileSync, execSync } from 'child_process'
-import { promisify } from 'util'
-import { write, writeSync, tryUnlink, tryUnlinkSync } from '../util/fs-util'
-import { parseResults, execFileAsync, CMD_RES_DIR, getWindowsSupportDir } from './common'
-import { Logger } from '../types'
+import { exec, execFileSync, execSync } from 'node:child_process'
+import { promisify } from 'node:util'
+import { write, writeSync, tryUnlink, tryUnlinkSync } from '../util/fs-util.js'
+import { parseResults, execFileAsync, CMD_RES_DIR, getWindowsSupportDir } from './common.js'
+import type { Logger } from '../types.js'
 
 /* afterfx.exe flags
 

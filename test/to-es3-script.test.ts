@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 
-import toEs3Script, { inputToSource } from '../src/to-es3-script'
+import toEs3Script, { inputToSource } from '../src/to-es3-script.js'
 
 describe('inputToSource', () => {
 

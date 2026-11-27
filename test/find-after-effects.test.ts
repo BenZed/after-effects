@@ -1,10 +1,10 @@
 import { describe, it, expect } from 'vitest'
 
-import fs from 'fs'
-import os from 'os'
-import path from 'path'
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
 
-import { findAfterEffects, findAfterEffectsSync } from '../src/api/common'
+import { findAfterEffects, findAfterEffectsSync } from '../src/api/common.js'
 
 // The finder's mac/win flavor is a parameter, not a platform constant, so
 // both flavors are exercised on every OS the suite runs on.

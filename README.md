@@ -2,12 +2,14 @@
 
 Run Adobe After Effects scripts from Node.js. Read the open project, automate edits, or generate a `.jsx` file to run later. The package transpiles JavaScript for After Effects’ ExtendScript engine by default.
 
+The Node.js package publishes native ES modules.
+
 ## Get started
 
-To try the audit branch, build it from source with Node.js 22 or 24.
+To try the ESM branch, build it from source with Node.js 22 or 24.
 
 ```sh
-git clone --branch codex/audit-ts-rewrite https://github.com/BenZed/after-effects.git
+git clone --branch codex/esm-first https://github.com/BenZed/after-effects.git
 cd after-effects
 npm ci
 npm run build
@@ -15,10 +17,10 @@ npm run build
 
 To execute scripts, run Node.js on the Mac or Windows machine where After Effects is installed. In After Effects, enable **Allow Scripts to Write Files and Access Network** under **Scripting & Expressions** (under **General** in older versions). Node.js uses a temporary file to read back results and logs.
 
-Save this as `check-project.cjs` in the checkout and run `node check-project.cjs`.
+Save this as `check-project.mjs` in the checkout and run `node check-project.mjs`.
 
 ```js
-const { executeSync } = require('./lib')
+import { executeSync } from 'after-effects'
 
 const { result } = executeSync(() => {
     const project = app.project
@@ -37,7 +39,7 @@ console.log(result)
 The function runs inside After Effects, where it can use scripting globals like `app` and `CompItem`. Pass values from Node.js as arguments because variables from the surrounding Node.js scope don’t travel with the function. Use JSON-compatible arguments and return values. For Adobe objects, return the properties you need.
 
 ```js
-const { executeSync } = require('./lib')
+import { executeSync } from 'after-effects'
 
 const { result } = executeSync((query) => {
     const matches = []
@@ -82,8 +84,8 @@ With result serialization enabled, a script that throws surfaces as `AfterEffect
 Use `createScript` or `createScriptSync` to write a file for later use.
 
 ```js
-const path = require('node:path')
-const { createScriptSync } = require('./lib')
+import path from 'node:path'
+import { createScriptSync } from 'after-effects'
 
 createScriptSync({
     source: () => alert(app.project.numItems + ' project items'),

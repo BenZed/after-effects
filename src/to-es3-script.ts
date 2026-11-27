@@ -1,7 +1,7 @@
 import isPath from 'is-valid-path'
 
-import { babelify } from './util/transpile'
-import { readSync } from './util/fs-util'
+import { babelify } from './util/transpile.js'
+import { readSync } from './util/fs-util.js'
 
 // Types
 

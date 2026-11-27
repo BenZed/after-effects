@@ -1,11 +1,11 @@
 import { describe, it, expect } from 'vitest'
 
-import fs from 'fs'
-import os from 'os'
-import path from 'path'
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
 
-import { createScript, createScriptSync } from '../src/create-script'
-import { AfterEffectsMissingError } from '../src/api/common'
+import { createScript, createScriptSync } from '../src/create-script.js'
+import { AfterEffectsMissingError } from '../src/api/common.js'
 
 const isMac = os.platform() === 'darwin'
 

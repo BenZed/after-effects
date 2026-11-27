@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest'
 
-import fs from 'fs'
-import os from 'os'
-import path from 'path'
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
 
 import {
     read,
@@ -16,7 +16,7 @@ import {
     isAccessibleFile,
     isAccessibleFileSync,
     NodeJsWritePermissionError
-} from '../src/util/fs-util'
+} from '../src/util/fs-util.js'
 
 function tmpFile(name: string): string {
     return path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'ae-fs-test-')), name)
