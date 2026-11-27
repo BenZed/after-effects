@@ -1,7 +1,7 @@
 import os from 'node:os'
 import path from 'node:path'
 
-import type { Json, ScriptConfig, ExecuteResult, AfterEffectsResults } from './types.js'
+import type { Json, ExecuteOptions, ExecuteResult, AfterEffectsResults } from './types.js'
 import buildAdobified from './build-adobified.js'
 import { findAfterEffectsSync, findAfterEffects, AfterEffectsMissingError } from './api/common.js'
 import { launchMacSync, launchMac } from './api/launch-mac.js'
@@ -41,45 +41,43 @@ function wrapResult<R extends Json | void>(
 /*** Main ***/
 
 function sendToAfterEffects<A extends Json[], R extends Json | void>(
-    config: ScriptConfig<A, R>,
-    args: A,
-    renderEngine = false
+    config: ExecuteOptions<A, R>,
+    args: A
 ): ExecuteResult<R> | undefined {
 
     assertSupportedPlatform()
 
     const { adobified, resultUrl } = buildAdobified(config, args, config.serializeResult ?? true)
-    const programDir = config.appPath || PROGRAM_DIR
+    const { installDir = PROGRAM_DIR, renderEngine = false, onLog } = config
 
-    const aeUrl = findAfterEffectsSync(programDir, isMac)
+    const aeUrl = findAfterEffectsSync(installDir, isMac)
     if (!aeUrl)
         throw new AfterEffectsMissingError()
 
     const results = isMac
-        ? launchMacSync(adobified, aeUrl, resultUrl, console.log, renderEngine)
-        : launchWinSync(adobified, aeUrl, resultUrl, console.log, renderEngine)
+        ? launchMacSync(adobified, aeUrl, resultUrl, onLog, renderEngine)
+        : launchWinSync(adobified, aeUrl, resultUrl, onLog, renderEngine)
 
     return wrapResult(results)
 }
 
 export async function sendToAfterEffectsAsync<A extends Json[], R extends Json | void>(
-    config: ScriptConfig<A, R>,
-    args: A,
-    renderEngine = false
+    config: ExecuteOptions<A, R>,
+    args: A
 ): Promise<ExecuteResult<R> | undefined> {
 
     assertSupportedPlatform()
 
     const { adobified, resultUrl } = buildAdobified(config, args, config.serializeResult ?? true)
-    const programDir = config.appPath || PROGRAM_DIR
+    const { installDir = PROGRAM_DIR, renderEngine = false, onLog } = config
 
-    const aeUrl = await findAfterEffects(programDir, isMac)
+    const aeUrl = await findAfterEffects(installDir, isMac)
     if (!aeUrl)
         throw new AfterEffectsMissingError()
 
     const results = isMac
-        ? await launchMac(adobified, aeUrl, resultUrl, console.log, renderEngine)
-        : await launchWin(adobified, aeUrl, resultUrl, console.log, renderEngine)
+        ? await launchMac(adobified, aeUrl, resultUrl, onLog, renderEngine)
+        : await launchWin(adobified, aeUrl, resultUrl, onLog, renderEngine)
 
     return wrapResult(results)
 }

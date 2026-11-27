@@ -22,7 +22,7 @@ describe('executeSync', () => {
 
         const attempt = () => executeSync({
             source: () => 1,
-            appPath: emptyDir()
+            installDir: emptyDir()
         })
 
         expect(attempt).toThrow(isSupported
@@ -41,7 +41,7 @@ describe('execute (async)', () => {
 
         const attempt = execute({
             source: () => 1,
-            appPath: emptyDir()
+            installDir: emptyDir()
         })
 
         await expect(attempt).rejects.toThrow(isSupported

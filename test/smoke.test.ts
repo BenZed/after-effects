@@ -8,7 +8,6 @@ describe('package entry point', () => {
     it('imports without side effects on any platform', async () => {
         const mod = await import('../src/index.js')
 
-        expect(typeof mod.default).toBe('function')
         expect(typeof mod.execute).toBe('function')
         expect(typeof mod.executeSync).toBe('function')
         expect(typeof mod.createScript).toBe('function')

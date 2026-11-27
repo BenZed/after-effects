@@ -93,7 +93,7 @@ async function writeAppleScript(adobified: string, aeUrl: string, renderEngine: 
     return scptUrl
 }
 
-function executeAppleScriptSync(scriptUrl: string, resultUrl: string | null, logger: Logger) {
+function executeAppleScriptSync(scriptUrl: string, resultUrl: string | null, logger: Logger | undefined) {
 
     try {
         execFileSync('/usr/bin/osascript', [scriptUrl])
@@ -117,7 +117,7 @@ function executeAppleScriptSync(scriptUrl: string, resultUrl: string | null, log
 
 }
 
-async function executeAppleScript(scriptUrl: string, resultUrl: string | null, logger: Logger) {
+async function executeAppleScript(scriptUrl: string, resultUrl: string | null, logger: Logger | undefined) {
 
     try {
         await execFileAsync('/usr/bin/osascript', [scriptUrl])
@@ -142,7 +142,7 @@ async function executeAppleScript(scriptUrl: string, resultUrl: string | null, l
 
 // Exports
 
-export function launchMacSync(adobified: string, aeUrl: string, resultUrl: string | null, logger: Logger, renderEngine: boolean) {
+export function launchMacSync(adobified: string, aeUrl: string, resultUrl: string | null, logger: Logger | undefined, renderEngine: boolean) {
 
     const scrptUrl = writeAppleScriptSync(adobified, aeUrl, renderEngine)
 
@@ -150,7 +150,7 @@ export function launchMacSync(adobified: string, aeUrl: string, resultUrl: strin
 
 }
 
-export async function launchMac(adobified: string, aeUrl: string, resultUrl: string | null, logger: Logger, renderEngine: boolean) {
+export async function launchMac(adobified: string, aeUrl: string, resultUrl: string | null, logger: Logger | undefined, renderEngine: boolean) {
 
     const scrptUrl = await writeAppleScript(adobified, aeUrl, renderEngine)
 

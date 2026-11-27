@@ -49,7 +49,7 @@ async function writeJsx(jsxTxt: string) {
     return jsxUrl
 }
 
-function executeJsxSync(jsxUrl: string, aeUrl: string, resultUrl: string | null, logger: Logger, renderEngine: boolean) {
+function executeJsxSync(jsxUrl: string, aeUrl: string, resultUrl: string | null, logger: Logger | undefined, renderEngine: boolean) {
 
     const { openCmd, runCmd, runArgs, runOptions, openOptions } = execSetup(jsxUrl, aeUrl, renderEngine)
 
@@ -68,7 +68,7 @@ function executeJsxSync(jsxUrl: string, aeUrl: string, resultUrl: string | null,
     }
 }
 
-async function executeJsx(jsxUrl: string, aeUrl: string, resultUrl: string | null, logger: Logger, renderEngine: boolean) {
+async function executeJsx(jsxUrl: string, aeUrl: string, resultUrl: string | null, logger: Logger | undefined, renderEngine: boolean) {
     const { openCmd, runCmd, runArgs, runOptions, openOptions } = execSetup(jsxUrl, aeUrl, renderEngine)
 
     try {
@@ -88,14 +88,14 @@ async function executeJsx(jsxUrl: string, aeUrl: string, resultUrl: string | nul
 
 // Exports
 
-export function launchWinSync(adobified: string, aeUrl: string, resultUrl: string | null, logger: Logger, renderEngine: boolean) {
+export function launchWinSync(adobified: string, aeUrl: string, resultUrl: string | null, logger: Logger | undefined, renderEngine: boolean) {
 
     const jsxUrl = writeJsxSync(adobified)
 
     return executeJsxSync(jsxUrl, aeUrl, resultUrl, logger, renderEngine)
 }
 
-export async function launchWin(adobified: string, aeUrl: string, resultUrl: string | null, logger: Logger, renderEngine: boolean) {
+export async function launchWin(adobified: string, aeUrl: string, resultUrl: string | null, logger: Logger | undefined, renderEngine: boolean) {
 
     const jsxUrl = await writeJsx(adobified)
 

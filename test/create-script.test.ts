@@ -44,9 +44,8 @@ describe('createScriptSync', () => {
 
         createScriptSync({
             source: () => undefined,
-            serializeResult: false,
-            scriptName: 'my-script.jsx',
-            appPath: root
+            scriptPath: 'my-script.jsx',
+            installDir: root
         })
 
         const jsxUrl = path.join(scriptsDir, 'my-script.jsx')
@@ -58,13 +57,13 @@ describe('createScriptSync', () => {
         const root = emptyDir()
         const jsxUrl = path.join(root, 'absolute.jsx')
 
-        createScriptSync({
+        const destination = createScriptSync({
             source: () => undefined,
-            serializeResult: false,
-            scriptName: jsxUrl,
-            appPath: root
+            scriptPath: jsxUrl,
+            installDir: root
         })
 
+        expect(destination).toBe(jsxUrl)
         expect(fs.existsSync(jsxUrl)).toBe(true)
     })
 
@@ -73,10 +72,9 @@ describe('createScriptSync', () => {
 
         createScriptSync({
             source: () => undefined,
-            serializeResult: false,
-            prependEsnextShim: true,
-            scriptName: 'shimmed.jsx',
-            appPath: root
+            polyfills: true,
+            scriptPath: 'shimmed.jsx',
+            installDir: root
         })
 
         const contents = fs.readFileSync(path.join(scriptsDir, 'shimmed.jsx'), 'utf-8')
@@ -84,12 +82,21 @@ describe('createScriptSync', () => {
         expect(contents).toContain('Object.assign')
     })
 
+    it('rejects an async script callback from a JavaScript caller', () => {
+        const options = {
+            source: async () => undefined,
+            scriptPath: path.join(emptyDir(), 'async-source.jsx')
+        }
+
+        expect(() => createScriptSync(options as unknown as Parameters<typeof createScriptSync>[0]))
+            .toThrow('The script source must be a synchronous function')
+    })
+
     it('throws AfterEffectsMissingError when after effects is not installed', () => {
         expect(() => createScriptSync({
             source: () => undefined,
-            serializeResult: false,
-            scriptName: 'nope.jsx',
-            appPath: emptyDir()
+            scriptPath: 'nope.jsx',
+            installDir: emptyDir()
         })).toThrow(AfterEffectsMissingError)
     })
 
@@ -102,9 +109,8 @@ describe('createScript (async)', () => {
 
         await createScript({
             source: () => undefined,
-            serializeResult: false,
-            scriptName: 'async-script.jsx',
-            appPath: root
+            scriptPath: 'async-script.jsx',
+            installDir: root
         })
 
         expect(fs.existsSync(path.join(scriptsDir, 'async-script.jsx'))).toBe(true)
@@ -114,17 +120,17 @@ describe('createScript (async)', () => {
         const root = emptyDir()
         const jsxUrl = path.join(root, 'absolute.jsx')
 
-        await createScript({ source: () => undefined, scriptName: jsxUrl, appPath: root })
+        const destination = await createScript({ source: () => undefined, scriptPath: jsxUrl, installDir: root })
 
+        expect(destination).toBe(jsxUrl)
         expect(fs.existsSync(jsxUrl)).toBe(true)
     })
 
     it('throws AfterEffectsMissingError when after effects is not installed', async () => {
         await expect(createScript({
             source: () => undefined,
-            serializeResult: false,
-            scriptName: 'nope.jsx',
-            appPath: emptyDir()
+            scriptPath: 'nope.jsx',
+            installDir: emptyDir()
         })).rejects.toThrow(AfterEffectsMissingError)
     })
 

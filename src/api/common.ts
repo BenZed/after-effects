@@ -183,7 +183,7 @@ export function findAfterEffectsSync(dir: string, isMac: boolean): string | null
 
 // Parse Results
 
-export function parseResults(resultUrl: string | null, logger: Logger): AfterEffectsResults | null {
+export function parseResults(resultUrl: string | null, logger: Logger | undefined): AfterEffectsResults | null {
 
     // Adobe doesn't have a JSON object, but it does have a function called 'toSource()'
     // which returns an eval()ible string that describes a javascript object. After
@@ -210,7 +210,7 @@ export function parseResults(resultUrl: string | null, logger: Logger): AfterEff
     const { error, logs = [] } = results
 
     for (const log of logs)
-        logger(...log) // each console.log call's arguments are stored as an array
+        logger?.(...log) // each console.log call's arguments are stored as an array
 
     if (error)
         throw new AfterEffectsScriptError(error)

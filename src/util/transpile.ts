@@ -113,7 +113,14 @@ export function adobify(command: Es3Script, includes: string[], options: Adobify
     )
 
     if (isFunctionExpression) {
-        const strArg = JSON.stringify(scriptArgs).replace(/[\u2028\u2029]/g, char => escaped(char))
+        const serializedArgs = JSON.stringify(scriptArgs, (_key, value: unknown) => {
+            if (typeof value === 'number' && !Number.isFinite(value))
+                throw new TypeError('Script arguments must contain only finite numbers')
+            if (value === undefined || typeof value === 'function' || typeof value === 'symbol')
+                throw new TypeError('Script arguments must be JSON values')
+            return value
+        })
+        const strArg = serializedArgs.replace(/[\u2028\u2029]/g, char => escaped(char))
         lines.push(
             `${doResultWriting ? '$.nodeJS.result = ' : ''}${babelified}.apply(this,${strArg});`
         )

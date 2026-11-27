@@ -1,7 +1,7 @@
 import os from 'node:os'
 import path from 'node:path'
 
-import type { JsonFunc, CreateScriptConfig } from './types.js'
+import type { CreateScriptOptions } from './types.js'
 import buildAdobified from './build-adobified.js'
 import { write, writeSync } from './util/fs-util.js'
 import { findAfterEffects, findAfterEffectsSync, AfterEffectsMissingError, getWindowsSupportDir } from './api/common.js'
@@ -14,86 +14,32 @@ const PROGRAM_DIR = isMac
     ? path.resolve('/Applications')
     : path.resolve('C:/Program Files/Adobe')
 
-/*** Helper ***/
-
-function resolveCreateScriptConfig(
-    input: [source: JsonFunc<[], void>, scriptName: string] | [config: CreateScriptConfig]
-): CreateScriptConfig {
-
-    if (input.length === 1) {
-        const [config] = input
-        return config
-    }
-
-    const [source, scriptName] = input
-
-    const config: CreateScriptConfig = {
-        source,
-        prependEsnextShim: true,
-        serializeResult: false,
-        scriptName
-    }
-
-    return config
-}
-
-function buildScriptAdobified(config: CreateScriptConfig) {
-    // installed scripts never round-trip results back to node
-    const { adobified } = buildAdobified(config, [], false)
-    return adobified
-}
-
-/*** Main ***/
-
-function createScriptSync(
-    ...input: [source: JsonFunc<[], void>, scriptName: string] | [config: CreateScriptConfig]
-): void {
-
-    const config = resolveCreateScriptConfig(input)
-    const adobified = buildScriptAdobified(config)
-
-    if (path.isAbsolute(config.scriptName)) {
-        writeSync(config.scriptName, adobified)
-        return
-    }
-
-    const programDir = config.appPath || PROGRAM_DIR
-    const aeUrl = findAfterEffectsSync(programDir, isMac)
-    if (!aeUrl)
+function resolveInstalledScriptPath(aeUrl: string | null, scriptPath: string): string {
+    if (aeUrl === null)
         throw new AfterEffectsMissingError()
 
-    const scriptsDir = path.join(isMac ? path.dirname(aeUrl) : getWindowsSupportDir(aeUrl), 'Scripts')
-    const jsxUrl = path.join(scriptsDir, config.scriptName)
-
-    writeSync(jsxUrl, adobified)
+    const installDir = isMac ? path.dirname(aeUrl) : getWindowsSupportDir(aeUrl)
+    return path.join(installDir, 'Scripts', scriptPath)
 }
 
-async function createScript(
-    ...input: [source: JsonFunc<[], void>, scriptName: string] | [config: CreateScriptConfig]
-): Promise<void> {
+export function createScriptSync(options: CreateScriptOptions): string {
+    const { installDir = PROGRAM_DIR, scriptPath } = options
+    const { adobified } = buildAdobified(options, [], false)
+    const destination = path.isAbsolute(scriptPath)
+        ? scriptPath
+        : resolveInstalledScriptPath(findAfterEffectsSync(installDir, isMac), scriptPath)
 
-    const config = resolveCreateScriptConfig(input)
-    const adobified = buildScriptAdobified(config)
-
-    if (path.isAbsolute(config.scriptName)) {
-        await write(config.scriptName, adobified)
-        return
-    }
-
-    const programDir = config.appPath || PROGRAM_DIR
-    const aeUrl = await findAfterEffects(programDir, isMac)
-    if (!aeUrl)
-        throw new AfterEffectsMissingError()
-
-    const scriptsDir = path.join(isMac ? path.dirname(aeUrl) : getWindowsSupportDir(aeUrl), 'Scripts')
-    const jsxUrl = path.join(scriptsDir, config.scriptName)
-
-    await write(jsxUrl, adobified)
+    writeSync(destination, adobified)
+    return destination
 }
 
-/*** Exports ***/
+export async function createScript(options: CreateScriptOptions): Promise<string> {
+    const { installDir = PROGRAM_DIR, scriptPath } = options
+    const { adobified } = buildAdobified(options, [], false)
+    const destination = path.isAbsolute(scriptPath)
+        ? scriptPath
+        : resolveInstalledScriptPath(await findAfterEffects(installDir, isMac), scriptPath)
 
-export {
-    createScript,
-    createScriptSync
+    await write(destination, adobified)
+    return destination
 }

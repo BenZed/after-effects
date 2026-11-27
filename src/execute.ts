@@ -1,6 +1,6 @@
 import type {
     ExecuteResult,
-    ExecuteConfig,
+    ExecuteOptions,
 
     Json,
     JsonFunc
@@ -10,11 +10,11 @@ import sendToAfterEffects, { sendToAfterEffectsAsync } from './send-to-after-eff
 
 /*** Helper ***/
 
-function resolveExecuteConfig<A extends Json[], R extends Json | void>(
-    input: JsonFunc<A, R> | ExecuteConfig<A, R>
-): ExecuteConfig<A, R> {
+function resolveExecuteOptions<A extends Json[], R extends Json | void>(
+    input: JsonFunc<A, R> | ExecuteOptions<A, R>
+): ExecuteOptions<A, R> {
 
-    const config: ExecuteConfig<A, R> = typeof input === 'function'
+    const config: ExecuteOptions<A, R> = typeof input === 'function'
         ? {
             source: input,
             serializeResult: true
@@ -28,13 +28,13 @@ function resolveExecuteConfig<A extends Json[], R extends Json | void>(
 /*** Main ***/
 
 type ExecuteInput<A extends Json[], R extends Json | void> =
-    JsonFunc<A, R> | ExecuteConfig<A, R>
+    JsonFunc<A, R> | ExecuteOptions<A, R>
 
 type SerializedInput<A extends Json[], R extends Json | void> =
-    JsonFunc<A, R> | ExecuteConfig<A, R, true>
+    JsonFunc<A, R> | ExecuteOptions<A, R, true>
 
 type UnserializedInput<A extends Json[], R extends Json | void> =
-    ExecuteConfig<A, R, false> & { readonly serializeResult: false }
+    ExecuteOptions<A, R, false> & { readonly serializeResult: false }
 
 function executeSync<A extends Json[], R extends Json | void>(
     input: SerializedInput<A, R>,
@@ -53,9 +53,7 @@ function executeSync<A extends Json[], R extends Json | void>(
     ...args: A
 ): ExecuteResult<R> | undefined {
 
-    const { renderEngine = false, ...commandConfig } = resolveExecuteConfig(input)
-
-    return sendToAfterEffects(commandConfig, args, renderEngine)
+    return sendToAfterEffects(resolveExecuteOptions(input), args)
 }
 
 function execute<A extends Json[], R extends Json | void>(
@@ -75,14 +73,10 @@ async function execute<A extends Json[], R extends Json | void>(
     ...args: A
 ): Promise<ExecuteResult<R> | undefined> {
 
-    const { renderEngine = false, ...commandConfig } = resolveExecuteConfig(input)
-
-    return sendToAfterEffectsAsync(commandConfig, args, renderEngine)
+    return sendToAfterEffectsAsync(resolveExecuteOptions(input), args)
 }
 
 /*** Exports ***/
-
-export default executeSync
 
 export {
     execute,

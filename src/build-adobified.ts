@@ -1,60 +1,34 @@
 import { fileURLToPath } from 'node:url'
 
-import type { Json, ScriptConfig } from './types.js'
-import toEs3Script, { type Es3Script } from './to-es3-script.js'
+import type { Json, JsonFunc } from './types.js'
+import toEs3Script from './to-es3-script.js'
 import { adobify } from './util/transpile.js'
 import { readSync } from './util/fs-util.js'
 import esnextShimSource from './esnext-shim.js'
 
 /*** Shim ***/
 
-let shim: string | null = null
+let shim: string | undefined
 
-/**
- * The full shim prepended by prependEsnextShim: the extendscript-es5-shim
- * package providing the es5 baseline (including JSON), followed by our own
- * es3-compatible polyfills for es2015+ library methods.
- */
 export function getShim(): string {
-    if (shim === null)
-        shim = readSync(fileURLToPath(import.meta.resolve('extendscript-es5-shim'))) + '\n' + esnextShimSource
-
-    return shim ?? ''
+    shim ??= readSync(fileURLToPath(import.meta.resolve('extendscript-es5-shim'))) + '\n' + esnextShimSource
+    return shim
 }
 
-/*** Main ***/
-
-/**
- * Convert a ScriptConfig into the final script text sent to After Effects,
- * applying transpilation, the es5 shim and any custom es3 includes.
- */
 export default function buildAdobified<A extends Json[]>(
-    config: ScriptConfig<A, Json | void>,
+    config: { readonly source: JsonFunc<A, Json | void>, readonly polyfills?: boolean },
     args: A,
     serializeResult: boolean
 ) {
+    const { source } = config
+    if (Object.prototype.toString.call(source) !== '[object Function]')
+        throw new TypeError('The script source must be a synchronous function')
 
-    // When targeting the legacy ExtendScript environment, run the source through
-    // toEs3Script() which babelifies it to ES3 and splits out babel prefixes.
-    // Otherwise pass the raw source so modern JS is left intact.
-    const transpile = config.transpileToEs3 ?? true
+    const script = toEs3Script(source)
+    const includes = config.polyfills ? [getShim()] : []
 
-    const source = config.source.toString()
-    const script: Es3Script = transpile
-        ? toEs3Script(config.source)
-        : { source, code: ['', `(${source})`], isFunctionExpression: true }
-
-    const includes: string[] = []
-
-    if (config.prependEsnextShim ?? false)
-        includes.push(getShim())
-
-    includes.push(...config.prependCustomEs3 ?? [])
-
-    const options = {
+    return adobify(script, includes, {
         handleErrors: serializeResult,
         writeResults: serializeResult
-    }
-
-    return adobify(script, includes, options, ...args)
+    }, ...args)
 }

@@ -53,19 +53,9 @@ describe('buildAdobified', () => {
         )
     })
 
-    it('passes modern js through untouched when transpileToEs3 is false', () => {
-        const { adobified } = buildAdobified(
-            { source: (a: number) => a + 1, transpileToEs3: false },
-            [1],
-            false
-        )
-
-        expect(adobified).toContain('=>')
-    })
-
     it('prepends the esnext shim when requested', () => {
         const { adobified } = buildAdobified(
-            { source: () => undefined, prependEsnextShim: true },
+            { source: () => undefined, polyfills: true },
             [],
             false
         )
@@ -84,16 +74,9 @@ describe('buildAdobified', () => {
         expect(adobified).not.toContain('findLastIndex')
     })
 
-    it('prepends custom es3 code before the script body', () => {
-        const customEs3 = 'var CUSTOM_INJECTED = true;'
-        const { adobified } = buildAdobified(
-            { source: () => undefined, prependCustomEs3: [customEs3] },
-            [],
-            false
-        )
-
-        expect(adobified).toContain(customEs3)
-        expect(adobified.indexOf(customEs3)).toBeLessThan(adobified.indexOf('.apply(this,'))
+    it.each([NaN, Infinity, -Infinity])('rejects a non-finite number in script arguments (%s)', value => {
+        expect(() => buildAdobified({ source: (input: { value: number }) => input.value }, [{ value }], false))
+            .toThrow('Script arguments must contain only finite numbers')
     })
 
     it('only produces a result url when serializing', () => {

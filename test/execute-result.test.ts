@@ -17,8 +17,18 @@ vi.mock('../src/api/common.js', async importOriginal => {
 })
 
 vi.mock('../src/api/launch-mac.js', () => {
-    const result = (_script: string, _appPath: string, resultPath: string | null) =>
-        resultPath === null ? null : { error: null, logs: [], result: null }
+    const result = (
+        _script: string,
+        _appPath: string,
+        resultPath: string | null,
+        onLog?: (message: string) => void
+    ) => {
+        if (resultPath === null)
+            return null
+
+        onLog?.('Rendered')
+        return { error: null, logs: [['Rendered']], result: null }
+    }
 
     return { launchMac: async (...args: Parameters<typeof result>) => result(...args), launchMacSync: result }
 })
@@ -32,7 +42,16 @@ describe('execution results', () => {
     })
 
     it('preserves a serialized null result', async () => {
-        expect(executeSync(() => null)).toEqual({ result: null, logs: [] })
-        await expect(execute(() => null)).resolves.toEqual({ result: null, logs: [] })
+        expect(executeSync(() => null)).toEqual({ result: null, logs: [['Rendered']] })
+        await expect(execute(() => null)).resolves.toEqual({ result: null, logs: [['Rendered']] })
+    })
+
+    it('forwards captured logs only to the supplied callback', async () => {
+        const onLog = vi.fn()
+        const config = { source: () => null, onLog }
+        const result = await execute(config)
+
+        expect(onLog).toHaveBeenCalledExactlyOnceWith('Rendered')
+        expect(result.logs).toEqual([['Rendered']])
     })
 })

@@ -1,13 +1,7 @@
+export { execute, executeSync } from './execute.js'
+export { createScript, createScriptSync } from './create-script.js'
 
-import execute from './execute.js'
-
-// Exports
-
-export default execute
-
-export type * from './types.js'
-export * from './execute.js'
-export * from './create-script.js'
+export type { CreateScriptOptions, ExecuteOptions, ExecuteResult, Json, JsonFunc } from './types.js'
 
 export {
     AfterEffectsMissingError,
