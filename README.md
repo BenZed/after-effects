@@ -9,7 +9,7 @@ The Node.js package publishes native ES modules.
 To try the ESM branch, build it from source with Node.js 22 or 24.
 
 ```sh
-git clone --branch codex/esm-first https://github.com/BenZed/after-effects.git
+git clone --branch codex/esm-refactor https://github.com/BenZed/after-effects.git
 cd after-effects
 npm ci
 npm run build
