@@ -51,32 +51,21 @@ export function inputToSource(input: AnyFunc | Es3Script | string): string {
 
 function codify(isFunctionExpression: boolean, source: string): [prefixes: string, body: string] {
 
-    // Source must be evaluated in parenthesis if we're making a function expression
-    // otherwise this will break.
-    source = isFunctionExpression ? `(${source})` : source
+    if (!isFunctionExpression)
+        return ['', babelify(source)]
 
-    let prefixes = ''
+    // Give Babel's output a recognizable boundary after its top-level helpers.
+    // Babel may emit a wrapper expression instead of a plain function literal.
+    const declaration = 'var __afterEffectsSource = '
+    const transformed = babelify(declaration + `(\n${source}\n);`)
+    const start = transformed.lastIndexOf('\n' + declaration) + 1
+    if (!transformed.startsWith(declaration, start))
+        throw new Error('Could not locate the transpiled script function')
 
-    let babelified = babelify(source) ?? ''
-
-    if (isFunctionExpression) {
-
-        const funcStart = babelified
-            .indexOf('(function')
-
-        // Isolate the babel prefixes and remove the 'use strict' directive. (After Effects doesn't use it)
-        prefixes = babelified
-            .substring(0, funcStart)
-            .replace(/["']use\sstrict["'];(\n)?/, '')
-            .trim()
-
-        // Isolate babelified code to just the function expression (remove babel prefixes and the final ;)
-        babelified = babelified
-            .substring(funcStart, babelified.length - 1)
-
-    }
-
-    return [prefixes, babelified]
+    return [
+        transformed.slice(0, start).trim(),
+        `(${transformed.slice(start + declaration.length, -1)})`
+    ]
 }
 
 function autoDetectFunctionExpression(source: string) {

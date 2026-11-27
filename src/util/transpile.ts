@@ -116,7 +116,7 @@ export function adobify(command: Es3Script, includes: string[], options: Adobify
     )
 
     if (isFunctionExpression) {
-        const strArg = JSON.stringify(scriptArgs)
+        const strArg = JSON.stringify(scriptArgs).replace(/[\u2028\u2029]/g, char => escaped(char))
         lines.push(
             `${doResultWriting ? '$.nodeJS.result = ' : ''}${babelified}.apply(this,${strArg});`
         )
@@ -128,7 +128,11 @@ export function adobify(command: Es3Script, includes: string[], options: Adobify
     if (doErrorHandling) lines.push(
         '',
         '} catch (err) {',
-        '  $.nodeJS.result = err;',
+        '  $.nodeJS.error = {',
+        '    message: err instanceof Error ? String(err.message) : String(err),',
+        '    stack: err instanceof Error && err.stack ? String(err.stack) : "",',
+        '    name: err instanceof Error ? String(err.name) : "Error"',
+        '  };',
         '}',
         '',
         'if ($.nodeJS.sfns)',
@@ -146,15 +150,15 @@ export function adobify(command: Es3Script, includes: string[], options: Adobify
     )
 
     if ((doResultWriting || doErrorHandling) && resultUrl) lines.push(
-        `  $.nodeJS.file = File('${escaped(resultUrl)} ');`,
+        `  $.nodeJS.file = File("${escaped(resultUrl)}");`,
         '  $.nodeJS.file.open(\'w\');',
         '  $.nodeJS.file.write(\'module.exports = \' + ({',
-        '    error: $.nodeJS.result instanceof Error ? { message: $.nodeJS.result.message, stack: $.nodeJS.result.stack } : null,'
+        '    error: $.nodeJS.error || null,'
     )
 
     if (doResultWriting) lines.push(
         '    logs: $.nodeJS.logs.splice(0, $.nodeJS.logs.length),', // splice so that the console.log._cache is cleared
-        '    result: $.nodeJS.result instanceof Error ? null : $.nodeJS.result'
+        '    result: $.nodeJS.error ? null : $.nodeJS.result'
     )
 
     const errDescription = (doResultWriting ? 'get results' : '') +

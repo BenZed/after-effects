@@ -33,9 +33,6 @@ function executeSync<A extends Json[], R extends Json | void>(
 ): ExecuteResult<R> | null {
 
     const { renderEngine = false, ...commandConfig } = resolveExecuteConfig(input)
-    if (renderEngine) {
-        // ensure instance of render engine is running
-    }
 
     return sendToAfterEffects(commandConfig, args, renderEngine)
 }
@@ -46,9 +43,6 @@ async function execute<A extends Json[], R extends Json | void>(
 ): Promise<ExecuteResult<R> | null> {
 
     const { renderEngine = false, ...commandConfig } = resolveExecuteConfig(source)
-    if (renderEngine) {
-        // ensure instance of render engine is running
-    }
 
     return sendToAfterEffectsAsync(commandConfig, args, renderEngine)
 }

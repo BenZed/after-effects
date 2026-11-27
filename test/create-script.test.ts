@@ -55,8 +55,8 @@ describe('createScriptSync', () => {
     })
 
     it('honors absolute script paths', () => {
-        const { root } = fakeAfterEffectsInstall()
-        const jsxUrl = path.join(emptyDir(), 'absolute.jsx')
+        const root = emptyDir()
+        const jsxUrl = path.join(root, 'absolute.jsx')
 
         createScriptSync({
             source: () => undefined,
@@ -108,6 +108,15 @@ describe('createScript (async)', () => {
         })
 
         expect(fs.existsSync(path.join(scriptsDir, 'async-script.jsx'))).toBe(true)
+    })
+
+    it('writes an absolute path without an After Effects installation', async () => {
+        const root = emptyDir()
+        const jsxUrl = path.join(root, 'absolute.jsx')
+
+        await createScript({ source: () => undefined, scriptName: jsxUrl, appPath: root })
+
+        expect(fs.existsSync(jsxUrl)).toBe(true)
     })
 
     it('throws AfterEffectsMissingError when after effects is not installed', async () => {

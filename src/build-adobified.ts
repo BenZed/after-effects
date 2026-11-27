@@ -44,7 +44,7 @@ export default function buildAdobified<A extends Json[]>(
 
     const source = config.source.toString()
     const script: Es3Script = transpile
-        ? toEs3Script(source)
+        ? toEs3Script(config.source)
         : { source, code: ['', `(${source})`], isFunctionExpression: true }
 
     const includes: string[] = []

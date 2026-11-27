@@ -2,10 +2,10 @@ import path from 'path'
 
 import { randomUUID } from 'crypto'
 
-import { execSync } from 'child_process'
+import { execFileSync } from 'child_process'
 import { write, writeSync, tryUnlink, tryUnlinkSync } from '../util/fs-util'
 
-import { AfterEffectsMissingError, parseResults, execPromise, escaped, CMD_RES_DIR } from './common'
+import { AfterEffectsMissingError, parseResults, execFileAsync, escaped, CMD_RES_DIR } from './common'
 import { Logger } from '../types'
 
 // Helper
@@ -96,7 +96,7 @@ async function writeAppleScript(adobified: string, aeUrl: string, renderEngine: 
 function executeAppleScriptSync(scriptUrl: string, resultUrl: string | null, logger: Logger) {
 
     try {
-        execSync(`osascript ${scriptUrl}`)
+        execFileSync('/usr/bin/osascript', [scriptUrl])
 
         const results = parseResults(resultUrl, logger)
 
@@ -120,7 +120,7 @@ function executeAppleScriptSync(scriptUrl: string, resultUrl: string | null, log
 async function executeAppleScript(scriptUrl: string, resultUrl: string | null, logger: Logger) {
 
     try {
-        await execPromise(`osascript ${scriptUrl}`, null)
+        await execFileAsync('/usr/bin/osascript', [scriptUrl])
 
         const results = parseResults(resultUrl, logger)
 

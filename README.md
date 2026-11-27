@@ -211,5 +211,5 @@ The test suite runs on linux, windows and macOS in CI. After Effects itself can'
 
 ### Roadmap
 
-* `renderEngine` option is accepted but not yet wired to the render engine launch logic.
+* `renderEngine` requests render-engine startup when launching After Effects.
 * Adobe is migrating its apps from ExtendScript to UXP (modern javascript). When UXP scripting lands properly in After Effects, `transpileToEs3` will default to `false` in a major version bump.

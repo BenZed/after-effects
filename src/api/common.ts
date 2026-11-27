@@ -1,4 +1,5 @@
-import { exec } from 'child_process'
+import { execFile } from 'child_process'
+import { promisify } from 'util'
 
 import {
     readSync,
@@ -16,22 +17,7 @@ import os from 'os'
 import jsesc from 'jsesc'
 import path from 'path'
 
-// Types
-
-type Func<A extends any[]> = (...args: A) => any
-
-type AllButLastParameter<P> = P extends Func<[...infer A, any]> ? A : never
-
-// Helpers
-
-export const execPromise = (...args: AllButLastParameter<typeof exec>) => new Promise((resolve, reject) => {
-    exec(...args, (err, result) => {
-        if (err)
-            reject(err)
-        else
-            resolve(result)
-    })
-})
+export const execFileAsync = promisify(execFile)
 
 export function escaped(str: string) {
     return jsesc(str, { quotes: 'double' })
@@ -66,11 +52,21 @@ export class AfterEffectsScriptError extends Error {
     constructor(err: ErrorJson) {
         super('Script execution error inside of After Effects' + (err.message ? ': ' + err.message : '.'))
         this.name = 'AfterEffectsScriptError'
-        this.stack = err.stack
+        if (err.stack)
+            this.stack = err.stack
     }
 }
 
 // Find After Effects
+
+export function getWindowsSupportDir(aeUrl: string): string {
+    const dir = path.dirname(aeUrl)
+    return path.extname(aeUrl).toLowerCase() === '.exe' ? dir : path.join(dir, 'Support Files')
+}
+
+function windowsExecutable(dir: string): string {
+    return path.join(dir, 'Support Files', 'AfterFX.exe')
+}
 
 function afterEffectsNameMatch(url: string) {
 
@@ -101,6 +97,9 @@ function tryReadDirSync(dir: string): string[] {
 
 async function getAfterEffectsInDir(dir: string, isMac: boolean) {
 
+    if (!isMac && await isAccessibleFile(windowsExecutable(dir)))
+        return windowsExecutable(dir)
+
     const EXT = isMac ? '.app' : '.lnk'
     // In Mac, The After Effects program is really just another Directory, so we
     // cant check if it's an accessible file.
@@ -118,6 +117,9 @@ async function getAfterEffectsInDir(dir: string, isMac: boolean) {
 }
 
 function getAfterEffectsInDirSync(dir: string, isMac: boolean) {
+
+    if (!isMac && isAccessibleFileSync(windowsExecutable(dir)))
+        return windowsExecutable(dir)
 
     const EXT = isMac ? '.app' : '.lnk'
     const isAccessible = isMac ? isAccessibleDirSync : isAccessibleFileSync

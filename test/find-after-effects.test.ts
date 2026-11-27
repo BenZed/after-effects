@@ -30,6 +30,18 @@ function fakeWinInstall(root: string): string {
     return lnkUrl
 }
 
+it('discovers Windows installs with an executable and no shortcut', async () => {
+    const root = fakeProgramDir()
+    const installDir = path.join(root, 'Adobe After Effects 2026')
+    const supportDir = path.join(installDir, 'Support Files')
+    const executable = path.join(supportDir, 'AfterFX.exe')
+    fs.mkdirSync(supportDir, { recursive: true })
+    fs.writeFileSync(executable, '')
+
+    expect(findAfterEffectsSync(root, false)).toBe(executable)
+    expect(await findAfterEffects(root, false)).toBe(executable)
+})
+
 describe('findAfterEffectsSync', () => {
 
     it('finds a mac-style .app directory', () => {

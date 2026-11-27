@@ -1,3 +1,4 @@
+import { runInNewContext } from 'node:vm'
 import { describe, it, expect } from 'vitest'
 
 import buildAdobified from '../src/build-adobified'
@@ -9,6 +10,47 @@ describe('buildAdobified', () => {
 
         expect(adobified).not.toContain('=>')
         expect(adobified).toContain('function')
+    })
+
+    it('invokes named functions and passes their arguments', () => {
+        const { adobified } = buildAdobified({
+            source: function add(a: number, b = 3) { return a + b }
+        }, [4], false)
+
+        expect(runInNewContext(adobified)).toBe(7)
+    })
+
+    it('writes thrown strings as script errors to the exact result path', () => {
+        const { adobified, resultUrl } = buildAdobified({
+            source: () => { throw 'No active composition' }
+        }, [], true)
+        let writtenPath: string | undefined
+        let writtenSource: string | undefined
+
+        runInNewContext(`
+            Object.prototype.toSource = function () { return JSON.stringify(this); };
+            ${adobified}
+        `, {
+            $: {},
+            app: {
+                preferences: { getPrefAsLong: () => 1 },
+                beginSuppressDialogs: () => undefined,
+                endSuppressDialogs: () => undefined
+            },
+            File: (filePath: string) => {
+                writtenPath = filePath
+                return {
+                    open: () => undefined,
+                    write: (source: string) => { writtenSource = source },
+                    close: () => undefined
+                }
+            }
+        })
+
+        expect(writtenPath).toBe(resultUrl)
+        expect(writtenSource).toBe(
+            'module.exports = {"error":{"message":"No active composition","stack":"","name":"Error"},"logs":[],"result":null}'
+        )
     })
 
     it('passes modern js through untouched when transpileToEs3 is false', () => {

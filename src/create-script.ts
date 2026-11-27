@@ -4,7 +4,7 @@ import path from 'path'
 import { JsonFunc, CreateScriptConfig } from './types'
 import buildAdobified from './build-adobified'
 import { write, writeSync } from './util/fs-util'
-import { findAfterEffects, findAfterEffectsSync, AfterEffectsMissingError } from './api/common'
+import { findAfterEffects, findAfterEffectsSync, AfterEffectsMissingError, getWindowsSupportDir } from './api/common'
 
 /*** Platform ***/
 
@@ -13,10 +13,6 @@ const isMac = os.platform() === 'darwin'
 const PROGRAM_DIR = isMac
     ? path.resolve('/Applications')
     : path.resolve('C:/Program Files/Adobe')
-
-const SCRIPT_SUBPATH = isMac
-    ? 'Scripts'
-    : 'Support Files/Scripts'
 
 /*** Helper ***/
 
@@ -47,12 +43,6 @@ function buildScriptAdobified(config: CreateScriptConfig) {
     return adobified
 }
 
-function resolveScriptPath(scriptName: string, scriptsDir: string): string {
-    return path.isAbsolute(scriptName)
-        ? scriptName
-        : path.join(scriptsDir, scriptName)
-}
-
 /*** Main ***/
 
 function createScriptSync(
@@ -62,14 +52,18 @@ function createScriptSync(
     const config = resolveCreateScriptConfig(input)
     const adobified = buildScriptAdobified(config)
 
+    if (path.isAbsolute(config.scriptName)) {
+        writeSync(config.scriptName, adobified)
+        return
+    }
+
     const programDir = config.appPath || PROGRAM_DIR
     const aeUrl = findAfterEffectsSync(programDir, isMac)
     if (!aeUrl)
         throw new AfterEffectsMissingError()
 
-    const aeDir = path.dirname(aeUrl)
-    const scriptsDir = path.join(aeDir, SCRIPT_SUBPATH)
-    const jsxUrl = resolveScriptPath(config.scriptName, scriptsDir)
+    const scriptsDir = path.join(isMac ? path.dirname(aeUrl) : getWindowsSupportDir(aeUrl), 'Scripts')
+    const jsxUrl = path.join(scriptsDir, config.scriptName)
 
     writeSync(jsxUrl, adobified)
 }
@@ -81,14 +75,18 @@ async function createScript(
     const config = resolveCreateScriptConfig(input)
     const adobified = buildScriptAdobified(config)
 
+    if (path.isAbsolute(config.scriptName)) {
+        await write(config.scriptName, adobified)
+        return
+    }
+
     const programDir = config.appPath || PROGRAM_DIR
     const aeUrl = await findAfterEffects(programDir, isMac)
     if (!aeUrl)
         throw new AfterEffectsMissingError()
 
-    const aeDir = path.dirname(aeUrl)
-    const scriptsDir = path.join(aeDir, SCRIPT_SUBPATH)
-    const jsxUrl = resolveScriptPath(config.scriptName, scriptsDir)
+    const scriptsDir = path.join(isMac ? path.dirname(aeUrl) : getWindowsSupportDir(aeUrl), 'Scripts')
+    const jsxUrl = path.join(scriptsDir, config.scriptName)
 
     await write(jsxUrl, adobified)
 }

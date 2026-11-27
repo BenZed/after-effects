@@ -31,7 +31,7 @@ export async function isAccessibleDir(url: string) {
   let value
 
   try {
-    const stats = await fs.statSync(url)
+    const stats = await fs.promises.stat(url)
     value = stats.isDirectory()
   } catch {
     value = false
@@ -65,7 +65,7 @@ export async function isAccessibleFile(url: string, ext?: string) {
   let value
 
   try {
-    const stats = await fs.statSync(url)
+    const stats = await fs.promises.stat(url)
     value = stats.isFile()
   } catch {
     value = false
